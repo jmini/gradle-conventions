@@ -1,0 +1,77 @@
+//tag::vardef[]
+:gh-repo-owner: jmini
+:gh-repo-name: gradle-conventions
+:project-name: Gradle conventions
+:git-branch: main
+:license: http://www.apache.org/licenses/LICENSE-2.0
+:license-name: Apache 2.0 License
+
+:git-repository: {gh-repo-owner}/{gh-repo-name}
+:homepage: https://{gh-repo-owner}.github.io/{gh-repo-name}/
+:issues: https://github.com/{git-repository}/issues
+//end::vardef[]
+
+//tag::header[]
+= {project-name}
+
+A https://docs.gradle.org/current/userguide/implementing_gradle_plugins_convention.html[convention plugin] is a part of a Gradle build, written once and applied by name.
+This project has the convention plugins of the libraries of https://github.com/jmini[jmini], in Java or Kotlin: how they are compiled, tested, formatted, documented, and released to Maven Central.
+//end::header[]
+
+//tag::description[]
+[cols="2,5"]
+|===
+|Plugin |What a project gets
+
+|`fr.jmini.gradle.java-conventions` |Java, compiled and tested with a JDK chosen by the project, with JUnit and AssertJ
+|`fr.jmini.gradle.java-format-conventions` |The Java code has the format of the Eclipse settings, checked by the build
+|`fr.jmini.gradle.kotlin-conventions` |Kotlin, formatted by ktlint, with what `java-conventions` does
+|`fr.jmini.gradle.published-conventions` |The module (one Gradle project of the build) is published, with its sources, its Javadoc and a complete POM
+|`fr.jmini.gradle.docs-conventions` |A site from the AsciiDoc files of `docs/`, published on GitHub Pages
+|`fr.jmini.gradle.release-conventions` |One command to release the modules and the site
+|===
+
+The plugins decide _how_. The _values_, for example the version of Java, stay in the project which uses the plugins.
+//end::description[]
+
+== Use it
+
+It needs Gradle 9, on Java 17 or newer. In `settings.gradle`:
+
+[source,groovy]
+----
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    // Loads the jar with all the plugins, no version is needed in the 'build.gradle' files
+    id 'fr.jmini.gradle.java-conventions' version '1.0.0' apply false
+}
+----
+
+The plugins read their values in two files of the project, and a build without them fails:
+
+* `gradle/libs.versions.toml`, the _version catalog_ of Gradle: the versions and the libraries
+* `gradle.properties`: the repository on GitHub, the license
+
+The link:{homepage}user-guide.html[user guide] has both files for a complete project, and the page link:{homepage}plugins.html[Plugins] says which values each plugin needs.
+
+Then in the `build.gradle` of a module:
+
+[source,groovy]
+----
+plugins {
+    id 'fr.jmini.gradle.java-conventions'
+    id 'fr.jmini.gradle.published-conventions'
+}
+----
+
+//tag::license-section[]
+== License
+
+link:{license}[{license-name}]
+//end::license-section[]

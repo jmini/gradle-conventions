@@ -1,0 +1,18 @@
+= Decision records
+:description: Why the project is built this way
+
+xref:../index.adoc[Gradle conventions] is a set of plugins for the libraries of https://github.com/jmini[jmini]. Each one is a part of a Gradle build, written once and applied by name: Java, Kotlin, format, publication, documentation, release.
+
+A _decision record_ (ADR, for architecture decision record) says what was decided for the project, why, and which other options there were. This list is for its contributors. To use the plugins, read the xref:../user-guide.adoc[user guide].
+
+There is one file per decision, in the format described in xref:0001-record-architecture-decisions.adoc[Record architecture decisions]. The lines before the status only present the project, they are not a part of the decision.
+
+[cols="1,8,2"]
+|===
+|# |Decision |Status
+
+|xref:0001-record-architecture-decisions.adoc[1] |Record architecture decisions |accepted
+|xref:0002-semantic-versioning.adoc[2] |Semantic versioning |accepted
+|xref:0003-values-in-the-project.adoc[3] |The plugins say how, the project gives the values |accepted
+|xref:0004-the-project-uses-its-own-plugins.adoc[4] |The project is built with its own plugins |accepted
+|===

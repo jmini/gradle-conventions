@@ -1,0 +1,3 @@
+= Greeting
+
+A library which says hello.

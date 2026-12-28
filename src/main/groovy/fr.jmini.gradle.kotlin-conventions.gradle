@@ -1,0 +1,28 @@
+// A module with Kotlin code, and maybe Java code
+plugins {
+    id 'fr.jmini.gradle.java-conventions'
+    id 'org.jetbrains.kotlin.jvm'
+    id 'com.diffplug.spotless'
+}
+
+def libs = versionCatalogs.named('libs')
+def javaRelease = libs.findVersion('java-release').get().requiredVersion
+
+tasks.named('compileKotlin') {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(javaRelease)
+        freeCompilerArgs.add("-Xjdk-release=${javaRelease}")
+    }
+}
+
+// './gradlew spotlessApply' formats the code. The style is in '.editorconfig', which IntelliJ reads too
+spotless {
+    kotlin {
+        target 'src/**/*.kt'
+        ktlint(libs.findVersion('ktlint').get().requiredVersion)
+    }
+}
+tasks.named('spotlessKotlin') {
+    // Spotless does not declare it: without this, the result of the cache is used after a change
+    inputs.file(isolated.rootProject.projectDirectory.file('.editorconfig')).withPathSensitivity(PathSensitivity.RELATIVE)
+}

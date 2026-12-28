@@ -1,0 +1,81 @@
+:github-readme: ../README.adoc
+
+include::{github-readme}[tags=vardef]
+
+:projectpage: https://github.com/{gh-repo-owner}/{gh-repo-name}
+:description: Gradle convention plugins for libraries in Java or Kotlin
+
+include::{github-readme}[tags=header]
+
+For example, this is the complete build of a small library:
+
+[source,groovy]
+----
+include::../examples/library/build.gradle[]
+----
+
+What it gives, with the plugins:
+
+[cols="2,5"]
+|===
+|Command |Result
+
+|`./gradlew build` |Compiles the library, runs its tests and makes the jars
+|`./gradlew publish` |Writes what goes to Maven Central in `build/staging-deploy`: the jar, the sources, the Javadoc and the POM (the description of the library for Maven)
+|`./gradlew asciidoctor` |Makes the site in `build/docs/html5`
+|`./gradlew release` |Does all of this for a new version, uploads the library to Maven Central and publishes the site
+|===
+
+[plantuml,overview,svg]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+left to right direction
+rectangle "**Your files**\ncode, docs/, build.gradle,\nversions, properties" as files #DDEBF7
+rectangle "**Plugins**\nfr.jmini.gradle.*" as plugins #FCE4D6
+rectangle "Maven Central" as central #E2EFDA
+rectangle "Site on GitHub Pages" as site #E2EFDA
+files --> plugins : read by
+plugins --> central : release
+plugins --> site : release
+@enduml
+----
+
+In blue what you write, in orange this project, in green what is published.
+
+== The plugins
+
+include::{github-readme}[tags=description]
+
+[#alternatives]
+== When to use something else
+
+The plugins are public, but they are made for the projects of jmini: the release uses the namespace `fr.jmini` of Maven Central, and the POM names jmini as the developer.
+
+For your own projects, copy the files which you like from {projectpage}/tree/main/src/main/groovy[`src/main/groovy`] to a folder `build-logic/` of your build, and change them. Gradle explains it in https://docs.gradle.org/current/userguide/implementing_gradle_plugins_convention.html[Convention plugins].
+
+== Documentation
+
+Start here:
+
+* xref:user-guide.adoc[User guide]: a library which uses the plugins, file by file
+
+Then, when you need it:
+
+* xref:plugins.adoc[Plugins]: what each plugin does, and the values which it needs
+
+To work on this project:
+
+* xref:architecture.adoc[Architecture]: what is in the jar, and how the project builds itself
+* xref:adr/index.adoc[Decision records]: why it is built this way
+* xref:build.adoc[Build and release]: how to build, test and release the plugins
+
+== Get in touch
+
+* link:{issues}[Issue tracker], for a question or a problem
+* link:{projectpage}[GitHub project]
+
+TIP: Do you want to improve this page? Please git-link:self[edit it on GitHub, edit].
+
+include::{github-readme}[tags=license-section]

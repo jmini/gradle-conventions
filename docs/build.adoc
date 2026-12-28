@@ -1,0 +1,72 @@
+= Build and release
+:description: How to build, test and release the convention plugins
+
+The plugins `fr.jmini.gradle.*` are parts of a Gradle build, written once and applied by name by the libraries of https://github.com/jmini[jmini].
+This page is for the contributors: how to build the plugins, and to release them. To use them, read the xref:user-guide.adoc[user guide].
+
+The project is built with Gradle 9, which needs Java 17 or newer to run. A Java 21 toolchain runs the tests, the plugins run on Java 17.
+
+== Build
+
+Command to compile and run all the tests. The project uses its own plugins, so a change is already active here:
+
+----
+./gradlew build
+----
+
+The first time, the tests download the plugins and the libraries of the example.
+
+The build fails if the Java code of the tests is not formatted. Command to format it:
+
+----
+./gradlew spotlessApply
+----
+
+Command to build this documentation, in `build/docs/html5/index.html`:
+
+----
+./gradlew asciidoctor
+----
+
+== Try a change in another project
+
+Command to publish the plugins in the local Maven repository:
+
+----
+./gradlew publishToMavenLocal
+----
+
+The version is the one of `gradle.properties`, for example `1.0.0-SNAPSHOT`. In the `settings.gradle` of the other project, add the repository `mavenLocal()` and use this version:
+
+[source,groovy]
+----
+pluginManagement {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'fr.jmini.gradle.java-conventions' version '1.0.0-SNAPSHOT' apply false
+}
+----
+
+== Release
+
+For the maintainers of the project.
+
+The xref:adr/0002-semantic-versioning.adoc[rules of the versions] say which number comes next.
+
+The release is the one of the plugin xref:plugins.adoc#release[release-conventions], with the credentials described there. Command to perform it, from the `main` branch:
+
+----
+./gradlew release -Prelease.useAutomaticVersion=true
+----
+
+Command to create the release on GitHub, once the tag is pushed:
+
+----
+gh release create 1.0.0 --verify-tag --generate-notes
+----

@@ -1,0 +1,10 @@
+// The plugins of this project, compiled a first time to build the project itself (ADR 4)
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+sourceSets.main.groovy.srcDir '../src/main/groovy'
+
+dependencies {
+    implementation libs.bundles.gradle.plugins
+}

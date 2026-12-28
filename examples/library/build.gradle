@@ -1,0 +1,11 @@
+plugins {
+    id 'fr.jmini.gradle.java-conventions'
+    id 'fr.jmini.gradle.published-conventions'
+    id 'fr.jmini.gradle.release-conventions'
+}
+
+description = 'Says hello'
+
+asciidoctor {
+    attributes 'site-title': 'Greeting'
+}

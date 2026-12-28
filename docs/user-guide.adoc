@@ -1,0 +1,139 @@
+= User guide
+:description: A library which uses the convention plugins, from an empty folder to the published files
+:example: ../examples/library
+
+The plugins `fr.jmini.gradle.*` are parts of a Gradle build, written once and applied by name: Java, publication, documentation, release.
+This page builds a small library with them, from an empty folder. It is for someone who knows Gradle, and starts or changes a project of https://github.com/jmini[jmini].
+
+The library is named `greeting` and has one class. The complete project is in https://github.com/jmini/gradle-conventions/tree/main/examples/library[`examples/library`].
+
+You need:
+
+* Gradle, to create the project. It runs on Java 17 or newer
+* a JDK 21, which compiles the library. Gradle finds the installed ones, and can also xref:plugins.adoc#java[download it]
+
+== Create the project
+
+In an empty folder, create the file `settings.gradle` with the name of the library:
+
+.settings.gradle
+[source,groovy]
+----
+include::{example}/settings.gradle[tag=name]
+----
+
+Command to add the _wrapper_, the script `gradlew` which runs the build with a fixed version of Gradle:
+
+----
+gradle wrapper --gradle-version 9.8.2
+----
+
+== Get the plugins
+
+Add where the plugins are, and which version is used, at the start of `settings.gradle`:
+
+.settings.gradle
+[source,groovy]
+----
+include::{example}/settings.gradle[tag=**]
+----
+
+`apply false` only loads the jar. All the plugins `fr.jmini.gradle.*` are in it, so no other file has a version for them.
+
+== Describe the repository
+
+The plugins need a few values to write the POM (the description of the library for Maven), to publish the site and to release:
+
+.gradle.properties
+[source,properties]
+----
+include::{example}/gradle.properties[]
+----
+
+`lastVersion` is the last released version, `0.0.0` before the first one. The release changes it.
+
+== Choose the versions
+
+The plugins read the versions and the libraries in the _version catalog_ of the project, the file `gradle/libs.versions.toml`. The names are fixed:
+
+.gradle/libs.versions.toml
+[source,toml]
+----
+include::{example}/gradle/libs.versions.toml[]
+----
+
+The code is compiled and tested with the version `java-toolchain`, and the library runs on `java-release` or newer. The libraries `assertj-core` and `junit-…` are for the tests, and everything named `asciidoctor…` is for the site.
+
+== Apply the plugins
+
+The build says what the project is, not how it is done:
+
+.build.gradle
+[source,groovy]
+----
+include::{example}/build.gradle[]
+----
+
+== Write the library
+
+One class, and its test:
+
+.src/main/java/com/example/Greeting.java
+[source,java]
+----
+include::{example}/src/main/java/com/example/Greeting.java[]
+----
+
+.src/test/java/com/example/GreetingTest.java
+[source,java]
+----
+include::{example}/src/test/java/com/example/GreetingTest.java[]
+----
+
+Command to compile and test it:
+
+----
+./gradlew build
+----
+
+The jar is `build/libs/greeting-1.0.0-SNAPSHOT.jar`.
+
+== Write the site
+
+The pages are in `docs/`. This site has one page, and the file `_nav.adoc` with the entries of the navigation:
+
+.docs/index.adoc
+[source,asciidoc]
+----
+include::{example}/docs/index.adoc[]
+----
+
+.docs/_nav.adoc
+[source,asciidoc]
+----
+include::{example}/docs/_nav.adoc[]
+----
+
+Command to make the site:
+
+----
+./gradlew asciidoctor
+----
+
+Open `build/docs/html5/index.html` in a browser.
+
+== Look at what is published
+
+Command to write what goes to Maven Central in `build/staging-deploy`. Nothing leaves the computer:
+
+----
+./gradlew publish
+----
+
+The folder `build/staging-deploy/com/example/greeting/1.0.0-SNAPSHOT` has the jar, the sources, the Javadoc and the POM.
+
+This example stops here: a real release is only possible for a `group` in the namespace `fr.jmini` of Maven Central.
+
+== Next
+
+* xref:plugins.adoc[Plugins]: what each plugin does, for example the format of the code, a build with several modules and the release

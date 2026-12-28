@@ -1,0 +1,23 @@
+= 1. Record architecture decisions
+
+xref:../index.adoc[Gradle conventions] is a set of plugins for the libraries of https://github.com/jmini[jmini]. Each one is a part of a Gradle build, written once and applied by name: Java, Kotlin, format, publication, documentation, release.
+
+*Status:* accepted +
+*Date:* 2026-12-28
+
+== Context
+
+Several projects depend on these plugins. What a plugin does is visible in its file, but not why it does it this way, or what was tried before.
+
+== Decision
+
+Record each decision as an architecture decision record (ADR) in `docs/adr/`, one file per decision, numbered `NNNN-title.adoc`, in the format of
+https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions[Michael Nygard]: status, context, decision, consequences.
+
+The text of an accepted record can be corrected, completed or made more precise, as long as the decision and its reasons stay the same. A changed decision is a new record that supersedes the old one, and the old one's status says so.
+A decision which is not in a release yet can still be changed in its record.
+
+== Consequences
+
+* `CLAUDE.md` points to `docs/adr/` and asks for the records to be read before changing what they cover.
+* The records are published with the rest of `docs/`.

@@ -1,0 +1,23 @@
+name: CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-gradle:
+    name: "Build"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      # The site too: 'asciidoctor' finds the broken links
+      - name: Build with Gradle
+        run: ./gradlew build asciidoctor --console=plain --stacktrace

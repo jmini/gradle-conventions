@@ -1,0 +1,137 @@
+// The root project: the site made from 'docs/', and its publication on the branch 'gh-pages'.
+// The project adds the attribute 'site-title', and the files which are included in the pages as inputs of 'asciidoctor'
+plugins {
+    id 'org.asciidoctor.jvm.convert'
+    id 'org.ajoberstar.git-publish'
+}
+
+def libs = versionCatalogs.named('libs')
+
+configurations {
+    asciidoctorExtensions
+}
+
+asciidoctorj {
+    version = libs.findVersion('asciidoctorj').map { it.requiredVersion }.orElseGet { asciidoctorjVersion }
+    modules {
+        diagram.use()
+        diagram.version libs.findVersion('asciidoctorDiagram').get().requiredVersion
+    }
+    fatalWarnings(~/include file not found/, ~/tag .* not found/, ~/possible invalid reference/, ~/Failed to generate image/)
+}
+
+asciidoctor {
+    configurations 'asciidoctorExtensions'
+    sourceDir = file('docs')
+    baseDirFollowsSourceFile()
+    outputDir = file('build/docs/html5')
+    // The look: https://github.com/jmini/asciidoctorj-site-backend
+    outputOptions {
+        backends 'jmini-html'
+    }
+    attributes = ['revdate'               : new Date().format('yyyy-MM-dd'),
+                  'project-version'       : "$version",
+                  'artifacts-version-mvn' : "$lastVersion",
+                  'gh-repo-owner'         : "$githubRepositoryOwner",
+                  'gh-repo-name'          : "$githubRepositoryName",
+                  'imagesdir'             : '',
+                  'toc'                   : 'left',
+                  'toclevels'             : '3',
+                  'idprefix'              : '',
+                  'idseparator'           : '-',
+                  'site-nav'              : '_nav.adoc']
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        // Not in the catalog of the extension or of the backend itself
+        libs.findLibrary('asciidoctorj-git-link').ifPresent { asciidoctorExtensions it }
+        asciidoctorExtensions libs.findLibrary('asciidoctorj-diagram-plantuml').get()
+        libs.findLibrary('asciidoctorj-site-backend').ifPresent { asciidoctorExtensions it }
+    }
+}
+
+// The folders which 'gitPublish' adds to the site, for example 'api': they do not exist yet, links to them are not checked
+def otherFolders = providers.gradleProperty('siteOtherFolders').getOrElse('').split(',').collect { it.trim() }.findAll()
+// Asciidoctor renders each page alone: it does not see a broken link to another page, so the generated pages are checked
+def brokenLinks = { File folder ->
+    def site = folder.toPath().toAbsolutePath().normalize()
+    def otherPaths = otherFolders.collect { site.resolve(it).normalize() }
+    // The names as they are on the disk: 'exists()' ignores the case on a Mac, GitHub Pages does not
+    def paths = [site] as Set
+    def pages = [:]
+    site.toFile().eachFileRecurse { file ->
+        paths << file.toPath()
+        if (file.file && file.name.endsWith('.html')) {
+            pages[file.toPath()] = file.getText('UTF-8')
+        }
+    }
+    def unescape = { String text ->
+        text.replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"').replace('&#39;', "'").replace('&amp;', '&')
+    }
+    def anchors = pages.collectEntries { file, html ->
+        [file, html.findAll(/\s(?:id|name)="([^"]+)"/) { all, id -> unescape(id) } as Set]
+    }
+    def broken = []
+    pages.each { file, html ->
+        html.findAll(/<a\s[^>]*?\bhref="([^"]*)"/) { all, href -> unescape(href) }.unique().each { href ->
+            // Only the links inside the site: not 'https:', 'mailto:', '//host' or '/path'
+            if (href ==~ /(?s)([a-zA-Z][a-zA-Z0-9+.-]*:|\/).*/) {
+                return
+            }
+            def link = "${site.relativize(file)}: ${href}"
+            def decode = { String text -> URLDecoder.decode(text.replace('+', '%2B'), 'UTF-8') }
+            def parts = href.split('#', 2)
+            def anchor
+            def target
+            try {
+                def path = decode(parts[0].replaceAll(/\?.*/, ''))
+                anchor = parts.length > 1 ? decode(parts[1]) : ''
+                target = path ? file.resolveSibling(path).normalize() : file
+            } catch (IllegalArgumentException e) {
+                // Not a valid URL, for example '100%.html'
+                broken << link
+                return
+            }
+            if (otherPaths.any { target.startsWith(it) }) {
+                return
+            }
+            // '#' and '#top' are the start of the page
+            if (!paths.contains(target) || (anchor && anchor != 'top' && anchors.containsKey(target) && !anchors[target].contains(anchor))) {
+                broken << link
+            }
+        }
+    }
+    broken.sort()
+}
+tasks.named('asciidoctor') {
+    doFirst {
+        // A page which was deleted or renamed stays there otherwise: it is published, and hides the broken links to it
+        project.delete(outputDir)
+    }
+    doLast {
+        def broken = brokenLinks(outputDir)
+        if (broken) {
+            throw new GradleException("Broken links in the site, page and link:\n  " + broken.join('\n  '))
+        }
+    }
+}
+
+gitPublish {
+    repoUri = 'git@github.com:' + "$githubRepositoryOwner" + '/' + "$githubRepositoryName" + '.git'
+    branch = 'gh-pages'
+
+    contents {
+        from "${file('build/docs/html5')}"
+    }
+
+    preserve {
+        include '.nojekyll'
+    }
+
+    commitMessage = "Update the 'gh-pages' branch."
+}
+
+tasks.named('gitPublishCopy') {
+    dependsOn asciidoctor
+}

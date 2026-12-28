@@ -1,0 +1,55 @@
+plugins {
+    // Before 'published-conventions', which publishes a Gradle plugin in another way than a library
+    id 'groovy-gradle-plugin'
+    id 'fr.jmini.gradle.java-conventions'
+    id 'fr.jmini.gradle.java-format-conventions'
+    id 'fr.jmini.gradle.published-conventions'
+    id 'fr.jmini.gradle.docs-conventions'
+    id 'fr.jmini.gradle.release-conventions'
+}
+
+description = 'Gradle convention plugins for libraries in Java or Kotlin: build, documentation, release to Maven Central'
+
+wrapper {
+    gradleVersion = '9.8.2'
+}
+
+repositories {
+    gradlePluginPortal()
+}
+
+dependencies {
+    implementation libs.bundles.gradle.plugins
+
+    testImplementation gradleTestKit()
+}
+
+gradlePlugin {
+    plugins.configureEach {
+        displayName = id
+        description = "Convention plugin '${id}', see https://${githubRepositoryOwner}.github.io/${githubRepositoryName}/plugins.html"
+    }
+}
+
+// The tests build 'examples/library' with the published plugins, as a user does
+def testRepository = layout.buildDirectory.dir('test-repository')
+publishing {
+    repositories {
+        maven {
+            name = 'test'
+            url = testRepository
+        }
+    }
+}
+tasks.named('test') {
+    dependsOn 'publishAllPublicationsToTestRepository'
+    inputs.files(fileTree('examples/library') { exclude 'build', '.gradle' }).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'test.repository', testRepository.get().asFile.path
+    systemProperty 'test.version', version
+}
+
+asciidoctor {
+    // The user guide shows the files of the example
+    inputs.files('README.adoc', fileTree('examples/library') { exclude 'build', '.gradle' }, fileTree('src/main/groovy'))
+    attributes 'site-title': 'Gradle conventions', 'llms-full-pages': '!Project'
+}

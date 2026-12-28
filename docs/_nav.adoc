@@ -1,0 +1,7 @@
+* xref:user-guide.adoc[User guide]
+* xref:plugins.adoc[Plugins]
+* Project
+** xref:architecture.adoc[Architecture]
+** xref:adr/index.adoc[Decision records]
+** xref:build.adoc[Build and release]
+** https://github.com/jmini/gradle-conventions[GitHub]

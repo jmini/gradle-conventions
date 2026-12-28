@@ -1,0 +1,32 @@
+= 3. The plugins say how, the project gives the values
+
+xref:../index.adoc[Gradle conventions] is a set of plugins for the libraries of https://github.com/jmini[jmini]. Each one is a part of a Gradle build, written once and applied by name: Java, Kotlin, format, publication, documentation, release.
+The _version catalog_ of a Gradle project is the file `gradle/libs.versions.toml`, with the versions and the libraries which it uses.
+
+*Status:* accepted +
+*Date:* 2026-12-28
+
+== Context
+
+The builds of the projects have the same structure, but not the same versions: a library for Java 11 is next to one for Java 17, and a new version of JUnit is not adopted everywhere on the same day.
+
+These options were compared:
+
+* the versions are in the plugins: nothing to write in a project, but an update of the plugins changes the Java of the library or its tests
+* an extension, `conventions { javaRelease = 11 }`: explicit, but one more place for versions, which tools like Renovate do not read
+* the version catalog and `gradle.properties` of the project, which already exist
+
+== Decision
+
+A plugin has no version of Java, of a library or of a formatter. It reads them by a fixed name in the version catalog of the project, `gradle/libs.versions.toml`. What describes the repository is in `gradle.properties`.
+
+A plugin never has a condition on the name of a project. What only one project does stays in this project.
+
+The versions of the other _plugins_ are the exception: they are dependencies of the jar, so this project chooses them.
+
+== Consequences
+
+* An update of the plugins does not change the versions of the libraries of a project.
+* The names are part of the public API (xref:0002-semantic-versioning.adoc[ADR 2]).
+* A project has to write some lines in its catalog before the first build. The xref:../user-guide.adoc[user guide] has them.
+* The namespace `fr.jmini` and the developer of the POM are in the plugins: they are the same in all the projects.

@@ -1,0 +1,54 @@
+= Architecture
+:description: What is in the jar of the convention plugins, and how the project builds itself
+
+The plugins `fr.jmini.gradle.*` are parts of a Gradle build, written once and applied by name by the libraries of https://github.com/jmini[jmini].
+This page is for the contributors: where a plugin is written, and how it reaches a project. To use the plugins, read the xref:user-guide.adoc[user guide].
+
+== One file for each plugin
+
+A plugin is a normal Gradle script in `src/main/groovy`, and the name of the file is the ID of the plugin: `fr.jmini.gradle.java-conventions.gradle` is the plugin `fr.jmini.gradle.java-conventions`. Gradle calls it a https://docs.gradle.org/current/userguide/implementing_gradle_plugins_precompiled.html[precompiled script plugin].
+
+A project combines the plugins which it needs. Two of them already apply another one, shown by the arrows:
+
+[plantuml,plugins,svg]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+hide circle
+hide members
+left to right direction
+rectangle "kotlin-conventions" as kotlin
+rectangle "java-conventions" as java
+rectangle "release-conventions" as release
+rectangle "docs-conventions" as docs
+rectangle "java-format-conventions" as format
+rectangle "published-conventions" as published
+kotlin --> java
+release --> docs
+@enduml
+----
+
+A plugin finds the values of the project in two places. `versionCatalogs.named('libs')` is the version catalog (the file `gradle/libs.versions.toml`, with versions and libraries) of the project which applies the plugin, not the one of this repository. The properties, for example `githubRepositoryName`, come from its `gradle.properties`.
+
+== What is published
+
+[cols="2,3"]
+|===
+|Artifact |Content
+
+|`fr.jmini.gradle:gradle-conventions` |The jar with all the plugins. The other plugins which they use, for example the ones of Kotlin and JReleaser, are its dependencies
+|`<id>:<id>.gradle.plugin`, for each plugin |The _marker_ of the plugin: only a POM (the description of an artifact for Maven), with a dependency to the jar. Gradle finds a plugin by its ID with it
+|===
+
+A project which applies one plugin gets the jar and all its dependencies.
+
+== The project builds itself
+
+This project is a library too, so it uses its own plugins. The folder `build-logic/` has no plugin: it compiles the files of `src/main/groovy` a first time, for the build of the project. The project compiles them a second time, for the jar.
+
+After a change in a plugin, `./gradlew build` already uses the new version. An error in a plugin can stop the build before the first test: the message names the file.
+
+== Tests
+
+`examples/library` is the project of the user guide. The tests build a copy of it with the published plugins, from a repository in `build/test-repository`: as it is, with Kotlin, and without `release-conventions`. They check the published files, the broken links of a site, the version of Java of the classes, the order of the tasks of a release, and that a `SNAPSHOT` is not released. Nothing is uploaded.

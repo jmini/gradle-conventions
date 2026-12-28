@@ -1,0 +1,17 @@
+// tag::plugins[]
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    // Loads the jar with all the plugins, no version is needed in the 'build.gradle' files
+    id 'fr.jmini.gradle.java-conventions' version '1.0.0' apply false
+}
+// end::plugins[]
+
+// tag::name[]
+rootProject.name = 'greeting'
+// end::name[]

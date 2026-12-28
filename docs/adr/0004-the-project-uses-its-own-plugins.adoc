@@ -1,0 +1,24 @@
+= 4. The project is built with its own plugins
+
+xref:../index.adoc[Gradle conventions] is a set of plugins for the libraries of https://github.com/jmini[jmini]. Each one is a part of a Gradle build, written once and applied by name: Java, Kotlin, format, publication, documentation, release.
+
+*Status:* accepted +
+*Date:* 2026-12-28
+
+== Context
+
+This project is a library with tests, a site and releases on Maven Central: it needs what its plugins do. These options were compared:
+
+* it uses its last release: a change is only tried here after the release, and the first version has nothing to use
+* it has its own copy of the build: the copy has to follow the plugins
+* it compiles its plugins twice, first for its own build
+
+== Decision
+
+The folder `build-logic/` compiles the files of `src/main/groovy`, and the project applies these plugins. There is no other copy.
+
+== Consequences
+
+* A change in a plugin is tried immediately, on this project first.
+* A mistake in a plugin can stop the build of the project, and must be corrected before the tests can run.
+* The project uses all the plugins, except `kotlin-conventions`. The tests cover this one.
