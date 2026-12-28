@@ -1,0 +1,18 @@
+# Gradle conventions
+
+> Gradle convention plugins for libraries in Java or Kotlin
+
+The text of the pages in one file, in AsciiDoc: [llms-full.txt](llms-full.txt)
+
+## Pages
+
+- [Gradle conventions](index.html): Gradle convention plugins for libraries in Java or Kotlin
+- [User guide](user-guide.html): A library which uses the convention plugins, from an empty folder to the published files
+- [Plugins](plugins.html): What each convention plugin does, and the values which it needs
+
+## Project
+
+- [Architecture](architecture.html): What is in the jar of the convention plugins, and how the project builds itself
+- [Decision records](adr/index.html): Why the project is built this way
+- [Build and release](build.html): How to build, test and release the convention plugins
+- [GitHub](https://github.com/jmini/gradle-conventions)

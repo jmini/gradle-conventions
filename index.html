@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<meta name="description" content="Gradle convention plugins for libraries in Java or Kotlin">
+<title>Gradle conventions</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/setup.js"></script><script defer src="js/site.js"></script>
+<link rel="describedby" href="llms.txt">
+</head>
+<body class="article toc2 toc-left"><div id="banner-container" class="container" role="banner">
+  <div id="banner" class="contained" role="banner">
+    <a id="site-title" href="index.html">Gradle conventions</a>
+    <button id="toggle-nav" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" aria-label="Site"><ul>
+<li><a href="user-guide.html">User guide</a></li>
+<li><a href="plugins.html">Plugins</a></li>
+<li><details><summary>Project</summary>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="adr/index.html">Decision records</a></li>
+<li><a href="build.html">Build and release</a></li>
+<li><a href="https://github.com/jmini/gradle-conventions">GitHub</a></li>
+</ul></details></li>
+</ul></nav>
+    <div id="switch-theme">
+      <input type="checkbox" id="switch-theme-checkbox" />
+      <label for="switch-theme-checkbox">Dark Theme</label>
+    </div>
+  </div>
+</div>
+<div id="tocbar-container" class="container" role="navigation">
+  <div id="tocbar" class="contained" role="navigation">
+    <button id="toggle-toc"></button>
+  </div>
+</div>
+<div id="main-container" class="container">
+  <div id="main" class="contained">
+    <div id="doc" class="doc">
+<div id="header">
+<h1>Gradle conventions</h1>
+<div class="details">
+<span id="revnumber">version 1.0.0,</span>
+<span id="revdate">2026-12-28</span>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<span id="toc-page-title"><a href="#">Gradle conventions</a></span><ul class="sectlevel1">
+<li><a href="#the-plugins">The plugins</a></li>
+<li><a href="#alternatives">When to use something else</a></li>
+<li><a href="#documentation">Documentation</a></li>
+<li><a href="#get-in-touch">Get in touch</a></li>
+<li><a href="#license">License</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>A <a href="https://docs.gradle.org/current/userguide/implementing_gradle_plugins_convention.html">convention plugin</a> is a part of a Gradle build, written once and applied by name.
+This project has the convention plugins of the libraries of <a href="https://github.com/jmini">jmini</a>, in Java or Kotlin: how they are compiled, tested, formatted, documented, and released to Maven Central.</p>
+</div>
+<div class="paragraph">
+<p>For example, this is the complete build of a small library:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">plugins {
+    id 'fr.jmini.gradle.java-conventions'
+    id 'fr.jmini.gradle.published-conventions'
+    id 'fr.jmini.gradle.release-conventions'
+}
+
+description = 'Says hello'
+
+asciidoctor {
+    attributes 'site-title': 'Greeting'
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>What it gives, with the plugins:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 71.4286%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Command</th>
+<th class="tableblock halign-left valign-top">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./gradlew build</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compiles the library, runs its tests and makes the jars</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./gradlew publish</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Writes what goes to Maven Central in <code>build/staging-deploy</code>: the jar, the sources, the Javadoc and the POM (the description of the library for Maven)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./gradlew asciidoctor</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Makes the site in <code>build/docs/html5</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./gradlew release</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Does all of this for a new version, uploads the library to Maven Central and publishes the site</p></td>
+</tr>
+</tbody>
+</table>
+<div class="imageblock">
+<div class="content">
+<img src="overview.svg" alt="overview" width="667" height="108">
+</div>
+</div>
+<div class="paragraph">
+<p>In blue what you write, in orange this project, in green what is published.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-plugins"><a class="anchor" href="#the-plugins"></a>The plugins</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 71.4286%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Plugin</th>
+<th class="tableblock halign-left valign-top">What a project gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fr.jmini.gradle.java-conventions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Java, compiled and tested with a JDK chosen by the project, with JUnit and AssertJ</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fr.jmini.gradle.java-format-conventions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Java code has the format of the Eclipse settings, checked by the build</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fr.jmini.gradle.kotlin-conventions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kotlin, formatted by ktlint, with what <code>java-conventions</code> does</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fr.jmini.gradle.published-conventions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The module (one Gradle project of the build) is published, with its sources, its Javadoc and a complete POM</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fr.jmini.gradle.docs-conventions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A site from the AsciiDoc files of <code>docs/</code>, published on GitHub Pages</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fr.jmini.gradle.release-conventions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One command to release the modules and the site</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The plugins decide <em>how</em>. The <em>values</em>, for example the version of Java, stay in the project which uses the plugins.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="alternatives"><a class="anchor" href="#alternatives"></a>When to use something else</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugins are public, but they are made for the projects of jmini: the release uses the namespace <code>fr.jmini</code> of Maven Central, and the POM names jmini as the developer.</p>
+</div>
+<div class="paragraph">
+<p>For your own projects, copy the files which you like from <a href="https://github.com/jmini/gradle-conventions/tree/main/src/main/groovy"><code>src/main/groovy</code></a> to a folder <code>build-logic/</code> of your build, and change them. Gradle explains it in <a href="https://docs.gradle.org/current/userguide/implementing_gradle_plugins_convention.html">Convention plugins</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="documentation"><a class="anchor" href="#documentation"></a>Documentation</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Start here:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="user-guide.html">User guide</a>: a library which uses the plugins, file by file</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Then, when you need it:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="plugins.html">Plugins</a>: what each plugin does, and the values which it needs</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To work on this project:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="architecture.html">Architecture</a>: what is in the jar, and how the project builds itself</p>
+</li>
+<li>
+<p><a href="adr/index.html">Decision records</a>: why it is built this way</p>
+</li>
+<li>
+<p><a href="build.html">Build and release</a>: how to build, test and release the plugins</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="get-in-touch"><a class="anchor" href="#get-in-touch"></a>Get in touch</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/jmini/gradle-conventions/issues">Issue tracker</a>, for a question or a problem</p>
+</li>
+<li>
+<p><a href="https://github.com/jmini/gradle-conventions">GitHub project</a></p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Do you want to improve this page? Please <a href="https://github.com/jmini/gradle-conventions/edit/main/docs/index.adoc">edit it on GitHub</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="license"><a class="anchor" href="#license"></a>License</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="http://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a></p>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Version 1.0.0<br>
+Last updated 2026-12-28 21:58:24 +0100
+</div>
+</div>
+</div>
+  </div>
+</div>
+</body>
+</html>

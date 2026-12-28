@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<meta name="description" content="How to build, test and release the convention plugins">
+<title>Build and release</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/setup.js"></script><script defer src="js/site.js"></script>
+<link rel="describedby" href="llms.txt">
+</head>
+<body class="article toc2 toc-left"><div id="banner-container" class="container" role="banner">
+  <div id="banner" class="contained" role="banner">
+    <a id="site-title" href="index.html">Gradle conventions</a>
+    <button id="toggle-nav" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" aria-label="Site"><ul>
+<li><a href="user-guide.html">User guide</a></li>
+<li><a href="plugins.html">Plugins</a></li>
+<li><details><summary class="current">Project</summary>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="adr/index.html">Decision records</a></li>
+<li><a href="build.html" class="current" aria-current="page">Build and release</a></li>
+<li><a href="https://github.com/jmini/gradle-conventions">GitHub</a></li>
+</ul></details></li>
+</ul></nav>
+    <div id="switch-theme">
+      <input type="checkbox" id="switch-theme-checkbox" />
+      <label for="switch-theme-checkbox">Dark Theme</label>
+    </div>
+  </div>
+</div>
+<div id="tocbar-container" class="container" role="navigation">
+  <div id="tocbar" class="contained" role="navigation">
+    <button id="toggle-toc"></button>
+  </div>
+</div>
+<div id="main-container" class="container">
+  <div id="main" class="contained">
+    <div id="doc" class="doc">
+<div id="header">
+<h1>Build and release</h1>
+<div class="details">
+<span id="revnumber">version 1.0.0,</span>
+<span id="revdate">2026-12-28</span>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<span id="toc-page-title"><a href="#">Build and release</a></span><ul class="sectlevel1">
+<li><a href="#build">Build</a></li>
+<li><a href="#try-a-change-in-another-project">Try a change in another project</a></li>
+<li><a href="#release">Release</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugins <code>fr.jmini.gradle.*</code> are parts of a Gradle build, written once and applied by name by the libraries of <a href="https://github.com/jmini">jmini</a>.
+This page is for the contributors: how to build the plugins, and to release them. To use them, read the <a href="user-guide.html">user guide</a>.</p>
+</div>
+<div class="paragraph">
+<p>The project is built with Gradle 9, which needs Java 17 or newer to run. A Java 21 toolchain runs the tests, the plugins run on Java 17.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="build"><a class="anchor" href="#build"></a>Build</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Command to compile and run all the tests. The project uses its own plugins, so a change is already active here:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew build</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The first time, the tests download the plugins and the libraries of the example.</p>
+</div>
+<div class="paragraph">
+<p>The build fails if the Java code of the tests is not formatted. Command to format it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew spotlessApply</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Command to build this documentation, in <code>build/docs/html5/index.html</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew asciidoctor</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="try-a-change-in-another-project"><a class="anchor" href="#try-a-change-in-another-project"></a>Try a change in another project</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Command to publish the plugins in the local Maven repository:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew publishToMavenLocal</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The version is the one of <code>gradle.properties</code>, for example <code>1.0.0-SNAPSHOT</code>. In the <code>settings.gradle</code> of the other project, add the repository <code>mavenLocal()</code> and use this version:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">pluginManagement {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'fr.jmini.gradle.java-conventions' version '1.0.0-SNAPSHOT' apply false
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="release"><a class="anchor" href="#release"></a>Release</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For the maintainers of the project.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="adr/0002-semantic-versioning.html">rules of the versions</a> say which number comes next.</p>
+</div>
+<div class="paragraph">
+<p>The release is the one of the plugin <a href="plugins.html#release">release-conventions</a>, with the credentials described there. Command to perform it, from the <code>main</code> branch:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew release -Prelease.useAutomaticVersion=true</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Command to create the release on GitHub, once the tag is pushed:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>gh release create 1.0.0 --verify-tag --generate-notes</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Version 1.0.0<br>
+Last updated 2026-12-28 21:58:24 +0100
+</div>
+</div>
+</div>
+  </div>
+</div>
+</body>
+</html>

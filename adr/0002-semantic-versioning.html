@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<title>2. Semantic versioning</title>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/setup.js"></script><script defer src="../js/site.js"></script>
+<link rel="describedby" href="../llms.txt">
+</head>
+<body class="article toc2 toc-left"><div id="banner-container" class="container" role="banner">
+  <div id="banner" class="contained" role="banner">
+    <a id="site-title" href="../index.html">Gradle conventions</a>
+    <button id="toggle-nav" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" aria-label="Site"><ul>
+<li><a href="../user-guide.html">User guide</a></li>
+<li><a href="../plugins.html">Plugins</a></li>
+<li><details><summary class="current">Project</summary>
+<ul>
+<li><a href="../architecture.html">Architecture</a></li>
+<li><a href="../adr/index.html" class="current" aria-current="true">Decision records</a></li>
+<li><a href="../build.html">Build and release</a></li>
+<li><a href="https://github.com/jmini/gradle-conventions">GitHub</a></li>
+</ul></details></li>
+</ul></nav>
+    <div id="switch-theme">
+      <input type="checkbox" id="switch-theme-checkbox" />
+      <label for="switch-theme-checkbox">Dark Theme</label>
+    </div>
+  </div>
+</div>
+<div id="tocbar-container" class="container" role="navigation">
+  <div id="tocbar" class="contained" role="navigation">
+    <button id="toggle-toc"></button>
+  </div>
+</div>
+<div id="main-container" class="container">
+  <div id="main" class="contained">
+    <div id="doc" class="doc">
+<div id="header">
+<h1>2. Semantic versioning</h1>
+<div class="details">
+<span id="revnumber">version 1.0.0,</span>
+<span id="revdate">2026-12-28</span>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<span id="toc-page-title"><a href="#">2. Semantic versioning</a></span><ul class="sectlevel1">
+<li><a href="#context">Context</a></li>
+<li><a href="#decision">Decision</a></li>
+<li><a href="#consequences">Consequences</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="../index.html">Gradle conventions</a> is a set of plugins for the libraries of <a href="https://github.com/jmini">jmini</a>. Each one is a part of a Gradle build, written once and applied by name: Java, Kotlin, format, publication, documentation, release.
+A project gives <em>values</em> to the plugins, for example the version of Java: they are in its version catalog <code>gradle/libs.versions.toml</code>, and in <code>gradle.properties</code>.</p>
+</div>
+<div class="paragraph">
+<p><strong>Status:</strong> accepted<br>
+<strong>Date:</strong> 2026-12-28</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="context"><a class="anchor" href="#context"></a>Context</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A project which updates the plugins needs to know if its build can break. It does not call the code of the plugins. It depends on their IDs, on the names of the values which it gives, and on what the build does.</p>
+</div>
+<div class="paragraph">
+<p>The plugins also bring other plugins, for example the ones of Kotlin and Spotless, which have their own versions.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="decision"><a class="anchor" href="#decision"></a>Decision</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The versions follow <a href="https://semver.org">Semantic Versioning 2.0.0</a>, from <code>1.0.0</code>. All the plugins are in the same jar, so they have the same version.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Version</th>
+<th class="tableblock halign-left valign-top">What can change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Major</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A project has to change something: a plugin is removed or has another ID, a new value is required, or a newer version of Gradle or Java is needed</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minor</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">New plugins, new optional values, and new versions of the other plugins</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Patch</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Corrections</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The public API is what the page <a href="../plugins.html">Plugins</a> describes: the IDs, the names of the values and the files which are read, the tasks which are named, and the folder <code>build/staging-deploy</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="consequences"><a class="anchor" href="#consequences"></a>Consequences</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>A new version of another plugin is judged by its effect on a project, not by its own number. A new version of Kotlin which only shows more warnings is a minor version here.</p>
+</li>
+<li>
+<p>A plugin which needs a new value uses a default if it is missing, or waits for a major version.</p>
+</li>
+<li>
+<p>A stricter check of the format, which makes a build fail on the same code, needs a major version.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Version 1.0.0<br>
+Last updated 2026-12-28 21:58:24 +0100
+</div>
+</div>
+</div>
+  </div>
+</div>
+</body>
+</html>

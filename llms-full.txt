@@ -1,0 +1,560 @@
+// Page: index.html
+:gh-repo-name: gradle-conventions
+:gh-repo-owner: jmini
+:github-readme: ../README.adoc
+
+:gh-repo-owner: jmini
+:gh-repo-name: gradle-conventions
+:project-name: Gradle conventions
+:git-branch: main
+:license: http://www.apache.org/licenses/LICENSE-2.0
+:license-name: Apache 2.0 License
+
+:git-repository: {gh-repo-owner}/{gh-repo-name}
+:homepage: https://{gh-repo-owner}.github.io/{gh-repo-name}/
+:issues: https://github.com/{git-repository}/issues
+
+:projectpage: https://github.com/{gh-repo-owner}/{gh-repo-name}
+:description: Gradle convention plugins for libraries in Java or Kotlin
+
+= {project-name}
+
+A https://docs.gradle.org/current/userguide/implementing_gradle_plugins_convention.html[convention plugin] is a part of a Gradle build, written once and applied by name.
+This project has the convention plugins of the libraries of https://github.com/jmini[jmini], in Java or Kotlin: how they are compiled, tested, formatted, documented, and released to Maven Central.
+
+For example, this is the complete build of a small library:
+
+[source,groovy]
+----
+plugins {
+    id 'fr.jmini.gradle.java-conventions'
+    id 'fr.jmini.gradle.published-conventions'
+    id 'fr.jmini.gradle.release-conventions'
+}
+
+description = 'Says hello'
+
+asciidoctor {
+    attributes 'site-title': 'Greeting'
+}
+----
+
+What it gives, with the plugins:
+
+[cols="2,5"]
+|===
+|Command |Result
+
+|`./gradlew build` |Compiles the library, runs its tests and makes the jars
+|`./gradlew publish` |Writes what goes to Maven Central in `build/staging-deploy`: the jar, the sources, the Javadoc and the POM (the description of the library for Maven)
+|`./gradlew asciidoctor` |Makes the site in `build/docs/html5`
+|`./gradlew release` |Does all of this for a new version, uploads the library to Maven Central and publishes the site
+|===
+
+[plantuml,overview,svg]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+left to right direction
+rectangle "**Your files**\ncode, docs/, build.gradle,\nversions, properties" as files #DDEBF7
+rectangle "**Plugins**\nfr.jmini.gradle.*" as plugins #FCE4D6
+rectangle "Maven Central" as central #E2EFDA
+rectangle "Site on GitHub Pages" as site #E2EFDA
+files --> plugins : read by
+plugins --> central : release
+plugins --> site : release
+@enduml
+----
+
+In blue what you write, in orange this project, in green what is published.
+
+== The plugins
+
+[cols="2,5"]
+|===
+|Plugin |What a project gets
+
+|`fr.jmini.gradle.java-conventions` |Java, compiled and tested with a JDK chosen by the project, with JUnit and AssertJ
+|`fr.jmini.gradle.java-format-conventions` |The Java code has the format of the Eclipse settings, checked by the build
+|`fr.jmini.gradle.kotlin-conventions` |Kotlin, formatted by ktlint, with what `java-conventions` does
+|`fr.jmini.gradle.published-conventions` |The module (one Gradle project of the build) is published, with its sources, its Javadoc and a complete POM
+|`fr.jmini.gradle.docs-conventions` |A site from the AsciiDoc files of `docs/`, published on GitHub Pages
+|`fr.jmini.gradle.release-conventions` |One command to release the modules and the site
+|===
+
+The plugins decide _how_. The _values_, for example the version of Java, stay in the project which uses the plugins.
+
+[#alternatives]
+== When to use something else
+
+The plugins are public, but they are made for the projects of jmini: the release uses the namespace `fr.jmini` of Maven Central, and the POM names jmini as the developer.
+
+For your own projects, copy the files which you like from {projectpage}/tree/main/src/main/groovy[`src/main/groovy`] to a folder `build-logic/` of your build, and change them. Gradle explains it in https://docs.gradle.org/current/userguide/implementing_gradle_plugins_convention.html[Convention plugins].
+
+== Documentation
+
+Start here:
+
+* xref:user-guide.adoc[User guide]: a library which uses the plugins, file by file
+
+Then, when you need it:
+
+* xref:plugins.adoc[Plugins]: what each plugin does, and the values which it needs
+
+To work on this project:
+
+* xref:architecture.adoc[Architecture]: what is in the jar, and how the project builds itself
+* xref:adr/index.adoc[Decision records]: why it is built this way
+* xref:build.adoc[Build and release]: how to build, test and release the plugins
+
+== Get in touch
+
+* link:{issues}[Issue tracker], for a question or a problem
+* link:{projectpage}[GitHub project]
+
+TIP: Do you want to improve this page? Please git-link:self[edit it on GitHub, edit].
+
+== License
+
+link:{license}[{license-name}]
+
+// Page: user-guide.html
+= User guide
+:description: A library which uses the convention plugins, from an empty folder to the published files
+:example: ../examples/library
+
+The plugins `fr.jmini.gradle.*` are parts of a Gradle build, written once and applied by name: Java, publication, documentation, release.
+This page builds a small library with them, from an empty folder. It is for someone who knows Gradle, and starts or changes a project of https://github.com/jmini[jmini].
+
+The library is named `greeting` and has one class. The complete project is in https://github.com/jmini/gradle-conventions/tree/main/examples/library[`examples/library`].
+
+You need:
+
+* Gradle, to create the project. It runs on Java 17 or newer
+* a JDK 21, which compiles the library. Gradle finds the installed ones, and can also xref:plugins.adoc#java[download it]
+
+== Create the project
+
+In an empty folder, create the file `settings.gradle` with the name of the library:
+
+.settings.gradle
+[source,groovy]
+----
+rootProject.name = 'greeting'
+----
+
+Command to add the _wrapper_, the script `gradlew` which runs the build with a fixed version of Gradle:
+
+----
+gradle wrapper --gradle-version 9.8.2
+----
+
+== Get the plugins
+
+Add where the plugins are, and which version is used, at the start of `settings.gradle`:
+
+.settings.gradle
+[source,groovy]
+----
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    // Loads the jar with all the plugins, no version is needed in the 'build.gradle' files
+    id 'fr.jmini.gradle.java-conventions' version '1.0.0' apply false
+}
+
+rootProject.name = 'greeting'
+----
+
+`apply false` only loads the jar. All the plugins `fr.jmini.gradle.*` are in it, so no other file has a version for them.
+
+== Describe the repository
+
+The plugins need a few values to write the POM (the description of the library for Maven), to publish the site and to release:
+
+.gradle.properties
+[source,properties]
+----
+group=com.example
+version=1.0.0-SNAPSHOT
+lastVersion=0.0.0
+
+githubRepositoryOwner=example
+githubRepositoryName=greeting
+releaseBranch=main
+
+pomLicenseName=Apache 2.0 License
+pomLicenseUrl=http://www.apache.org/licenses/LICENSE-2.0
+----
+
+`lastVersion` is the last released version, `0.0.0` before the first one. The release changes it.
+
+== Choose the versions
+
+The plugins read the versions and the libraries in the _version catalog_ of the project, the file `gradle/libs.versions.toml`. The names are fixed:
+
+.gradle/libs.versions.toml
+[source,toml]
+----
+[versions]
+java-release = "17"
+java-toolchain = "21"
+asciidoctorDiagram = "3.2.1"
+asciidoctorj = "3.1.0"
+
+[libraries]
+assertj-core = { module = "org.assertj:assertj-core", version = "3.27.3" }
+junit-api = { module = "org.junit.jupiter:junit-jupiter-api", version = "5.14.4" }
+junit-params = { module = "org.junit.jupiter:junit-jupiter-params", version = "5.14.4" }
+junit-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version = "5.14.4" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.14.4" }
+asciidoctorj-diagram-plantuml = { module = "org.asciidoctor:asciidoctorj-diagram-plantuml", version = "1.2026.2" }
+asciidoctorj-site-backend = { module = "fr.jmini.asciidoctorj:site-backend", version = "1.0.0" }
+----
+
+The code is compiled and tested with the version `java-toolchain`, and the library runs on `java-release` or newer. The libraries `assertj-core` and `junit-…` are for the tests, and everything named `asciidoctor…` is for the site.
+
+== Apply the plugins
+
+The build says what the project is, not how it is done:
+
+.build.gradle
+[source,groovy]
+----
+plugins {
+    id 'fr.jmini.gradle.java-conventions'
+    id 'fr.jmini.gradle.published-conventions'
+    id 'fr.jmini.gradle.release-conventions'
+}
+
+description = 'Says hello'
+
+asciidoctor {
+    attributes 'site-title': 'Greeting'
+}
+----
+
+== Write the library
+
+One class, and its test:
+
+.src/main/java/com/example/Greeting.java
+[source,java]
+----
+package com.example;
+
+/** Says hello. */
+public class Greeting {
+
+    /** Returns the text for this name. */
+    public String hello(String name) {
+        return "Hello " + name;
+    }
+}
+----
+
+.src/test/java/com/example/GreetingTest.java
+[source,java]
+----
+package com.example;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class GreetingTest {
+
+    @Test
+    void hello() {
+        assertThat(new Greeting().hello("Ada")).isEqualTo("Hello Ada");
+    }
+}
+----
+
+Command to compile and test it:
+
+----
+./gradlew build
+----
+
+The jar is `build/libs/greeting-1.0.0-SNAPSHOT.jar`.
+
+== Write the site
+
+The pages are in `docs/`. This site has one page, and the file `_nav.adoc` with the entries of the navigation:
+
+.docs/index.adoc
+[source,asciidoc]
+----
+= Greeting
+
+A library which says hello.
+----
+
+.docs/_nav.adoc
+[source,asciidoc]
+----
+* xref:index.adoc[Home]
+----
+
+Command to make the site:
+
+----
+./gradlew asciidoctor
+----
+
+Open `build/docs/html5/index.html` in a browser.
+
+== Look at what is published
+
+Command to write what goes to Maven Central in `build/staging-deploy`. Nothing leaves the computer:
+
+----
+./gradlew publish
+----
+
+The folder `build/staging-deploy/com/example/greeting/1.0.0-SNAPSHOT` has the jar, the sources, the Javadoc and the POM.
+
+This example stops here: a real release is only possible for a `group` in the namespace `fr.jmini` of Maven Central.
+
+== Next
+
+* xref:plugins.adoc[Plugins]: what each plugin does, for example the format of the code, a build with several modules and the release
+
+// Page: plugins.html
+= Plugins
+:description: What each convention plugin does, and the values which it needs
+:toclevels: 2
+
+The plugins `fr.jmini.gradle.*` are parts of a Gradle build for the libraries of https://github.com/jmini[jmini], written once and applied by name.
+This page is the reference: for each plugin, what it does, and the _values_ which the project has to give. To create a first project, read the xref:user-guide.adoc[user guide].
+
+For example, the `build.gradle` of a library with only one module:
+
+[source,groovy]
+----
+plugins {
+    id 'fr.jmini.gradle.java-conventions'
+    id 'fr.jmini.gradle.published-conventions'
+    id 'fr.jmini.gradle.release-conventions'
+}
+
+description = 'Says hello'
+
+asciidoctor {
+    attributes 'site-title': 'Greeting'
+}
+----
+
+== Where to apply them
+
+A _module_ is one Gradle project of the build. The _root project_ is the one in the folder of `settings.gradle`. In a build with only one module, it is both.
+
+[cols="2,2,2"]
+|===
+|Plugin |Apply it to |Also applies
+
+|<<java>> |a module with Java code |
+|<<java-format>> |a module with Java code |
+|<<kotlin>> |a module with Kotlin code |<<java>>
+|<<published>> |a module which goes to Maven Central |
+|<<docs>> |the root project |
+|<<release>> |the root project |<<docs>>
+|===
+
+A project can have <<own,its own plugins>> next to these.
+
+== Where the values are
+
+In the tables of this page, the column _Kind_ says where a value is:
+
+* _version_ and _library_: in `gradle/libs.versions.toml`, the _version catalog_ of Gradle, under `[versions]` and `[libraries]`
+* _property_: in `gradle.properties`
+* _file_: a file of the project
+
+The build fails if a value is missing, except if it is _optional_.
+
+[#java]
+== java-conventions
+
+A module with Java code. It applies `java-library`, takes the libraries from Maven Central, and runs the tests with JUnit.
+
+[cols="2,1,4"]
+|===
+|Name |Kind |Use
+
+|`java-toolchain` |version |The Java which compiles the code and runs the tests
+|`java-release` |version |The oldest Java which runs the library
+|`assertj-core`, `junit-api`, `junit-params`, `junit-engine`, `junit-launcher` |library |For the tests
+|===
+
+To download the toolchain when it is not installed, add this plugin in `settings.gradle`:
+
+[source,groovy]
+----
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+----
+
+[#java-format]
+== java-format-conventions
+
+The task `check` fails if the Java code does not have the format of the Eclipse settings, and `./gradlew spotlessApply` formats it. The files with `XXX` in their name are ignored.
+
+[cols="2,1,4"]
+|===
+|Name |Kind |Use
+
+|`eclipse-formatter` |version |Version of the Eclipse formatter, for example `4.35`
+|`.settings/org.eclipse.jdt.core.prefs` |file |The settings, in the module or in the root project
+|===
+
+NOTE: The imports are read with the Java which runs Gradle. If the code has a newer syntax, run Gradle with a newer Java.
+
+[#kotlin]
+== kotlin-conventions
+
+A module with Kotlin code, and maybe Java code. It applies <<java>>, and formats the Kotlin code with ktlint: `check` verifies it, and `./gradlew spotlessApply` corrects it.
+
+[cols="2,1,4"]
+|===
+|Name |Kind |Use
+
+|The ones of <<java>> | |`java-release` is 9 or newer
+|`ktlint` |version |Version of ktlint
+|`.editorconfig` |file |The style, in the root project
+|===
+
+[#published]
+== published-conventions
+
+The module is published, with its sources, its Javadoc and a complete POM (the description of the module for Maven). The task `publish` writes it to `build/staging-deploy` of the root project, and nothing leaves the computer. <<release>> uploads it. The module gives its `description`.
+
+[cols="2,1,4"]
+|===
+|Name |Kind |Use
+
+|`githubRepositoryOwner`, `githubRepositoryName` |property |The addresses in the POM
+|`pomLicenseName`, `pomLicenseUrl` |property |The license in the POM
+|===
+
+If the module is a Gradle plugin, put `java-gradle-plugin` or `groovy-gradle-plugin` before this plugin.
+
+[#docs]
+== docs-conventions
+
+For the root project. The task `asciidoctor` makes a site from `docs/`, and `gitPublishPush` publishes it on the branch `gh-pages`. A missing include, or a link to a page or an anchor of the site which does not exist, is an error. Upper and lower case are different, as on GitHub Pages. The links to other sites are not checked. The task empties its output folder first.
+
+[cols="2,1,4"]
+|===
+|Name |Kind |Use
+
+|`asciidoctorj` |version |Version of AsciidoctorJ. Without it, the property `asciidoctorjVersion` is used
+|`asciidoctorDiagram` |version |Version of asciidoctor-diagram
+|`asciidoctorj-diagram-plantuml` |library |For the diagrams
+|`asciidoctorj-site-backend` |library |The look, https://github.com/jmini/asciidoctorj-site-backend[AsciidoctorJ site backend]. Not needed for the <<standard-look,standard look>>
+|`asciidoctorj-git-link` |library, optional |The macro of https://github.com/jmini/asciidoctorj-git-link[git-link], `3.3.0` or newer
+|`lastVersion`, `githubRepositoryOwner`, `githubRepositoryName` |property |Attributes of the pages
+|`siteOtherFolders` |property, optional |The folders of the site which do not come from `docs/`, separated by commas
+|`docs/_nav.adoc` |file |The navigation
+|===
+
+The project gives the title of the site, and the files which are included in the pages:
+
+[source,groovy]
+----
+asciidoctor {
+    inputs.files('README.adoc')
+    attributes 'site-title': 'Greeting'
+}
+----
+
+To add a folder to the site, for example the API documentation made by another task, add it to `gitPublish`. Here `dokkaGeneratePublicationHtml` is the task of the plugin https://kotlinlang.org/docs/dokka-introduction.html[Dokka]:
+
+[source,groovy]
+----
+gitPublish {
+    contents {
+        from(tasks.named('dokkaGeneratePublicationHtml')) {
+            into 'api'
+        }
+    }
+}
+----
+
+This folder is only there when the site is published. With `siteOtherFolders=api`, the pages can have links to it, for example `+link:api/index.html[API]+`, and these links are not checked.
+
+For a site without navigation, for example with only one page, set the attribute `site-nav` to `''`.
+
+The site has the files `llms.txt` and `llms-full.txt` for coding agents. To leave pages out of the text, for example the ones of the group _Project_ of the navigation, set `'llms-full-pages': '!Project'`. See the https://jmini.github.io/asciidoctorj-site-backend/configuration.html#llms[configuration of AsciidoctorJ site backend].
+
+[#standard-look]
+For the standard look of Asciidoctor, without `asciidoctorj-site-backend`:
+
+[source,groovy]
+----
+asciidoctor {
+    outputOptions {
+        backends = ['html5']
+    }
+    attributes 'icons': 'font', 'source-highlighter': 'coderay'
+}
+----
+
+[#release]
+== release-conventions
+
+For the root project. It applies <<docs>>. One command releases the modules which have <<published>>, and the site:
+
+----
+./gradlew release -Prelease.useAutomaticVersion=true
+----
+
+It sets the version, runs the build, makes the site, uploads the modules to Maven Central with https://jreleaser.org[JReleaser], publishes the site, then pushes the tag and the next `SNAPSHOT` version. The release on GitHub is not part of it.
+
+A `SNAPSHOT` version or `mavenLocal()` is only for tests during the development. The release stops before the build if one is left in the Gradle files, the version catalog or `gradle.properties`, also in `build-logic/` and in the examples. Only the `version` in `gradle.properties` is ignored: it is the one which is released. Command to check it at any time:
+
+----
+./gradlew checkBuildFiles
+----
+
+[cols="2,1,4"]
+|===
+|Name |Kind |Use
+
+|The ones of <<docs>> | |
+|`version` |property |Ends with `-SNAPSHOT` between two releases
+|`lastVersion` |property |The last released version, changed by the release
+|`releaseBranch` |property |The only branch where a release is possible
+|===
+
+JReleaser reads the credentials from environment variables, or from its configuration file in `~/.jreleaser/`:
+
+* `JRELEASER_MAVENCENTRAL_USERNAME`, `JRELEASER_MAVENCENTRAL_PASSWORD`: user token of the Central Portal
+* `JRELEASER_GPG_PUBLIC_KEY`, `JRELEASER_GPG_SECRET_KEY`, `JRELEASER_GPG_PASSPHRASE`
+
+The namespace on Maven Central is `fr.jmini`.
+
+[#own]
+== Plugins of the project
+
+What only one project does stays in this project, for example in a folder `build-logic/`. A plugin there can apply the ones of this page. Add the jar in its `build.gradle`:
+
+.build-logic/build.gradle
+[source,groovy]
+----
+dependencies {
+    implementation 'fr.jmini.gradle:gradle-conventions:1.0.0'
+}
+----
+
+Its `settings.gradle` needs the repositories `mavenCentral()` and `gradlePluginPortal()`.
+
+Keep the line with `apply false` in the `settings.gradle` of the project, as in the xref:user-guide.adoc[user guide]. Without it, Gradle does not find the plugins `fr.jmini.gradle.*` in the `build.gradle` files, only in `build-logic/`.

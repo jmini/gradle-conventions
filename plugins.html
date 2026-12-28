@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<meta name="description" content="What each convention plugin does, and the values which it needs">
+<title>Plugins</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/setup.js"></script><script defer src="js/site.js"></script>
+<link rel="describedby" href="llms.txt">
+</head>
+<body class="article toc2 toc-left"><div id="banner-container" class="container" role="banner">
+  <div id="banner" class="contained" role="banner">
+    <a id="site-title" href="index.html">Gradle conventions</a>
+    <button id="toggle-nav" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" aria-label="Site"><ul>
+<li><a href="user-guide.html">User guide</a></li>
+<li><a href="plugins.html" class="current" aria-current="page">Plugins</a></li>
+<li><details><summary>Project</summary>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="adr/index.html">Decision records</a></li>
+<li><a href="build.html">Build and release</a></li>
+<li><a href="https://github.com/jmini/gradle-conventions">GitHub</a></li>
+</ul></details></li>
+</ul></nav>
+    <div id="switch-theme">
+      <input type="checkbox" id="switch-theme-checkbox" />
+      <label for="switch-theme-checkbox">Dark Theme</label>
+    </div>
+  </div>
+</div>
+<div id="tocbar-container" class="container" role="navigation">
+  <div id="tocbar" class="contained" role="navigation">
+    <button id="toggle-toc"></button>
+  </div>
+</div>
+<div id="main-container" class="container">
+  <div id="main" class="contained">
+    <div id="doc" class="doc">
+<div id="header">
+<h1>Plugins</h1>
+<div class="details">
+<span id="revnumber">version 1.0.0,</span>
+<span id="revdate">2026-12-28</span>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<span id="toc-page-title"><a href="#">Plugins</a></span><ul class="sectlevel1">
+<li><a href="#where-to-apply-them">Where to apply them</a></li>
+<li><a href="#where-the-values-are">Where the values are</a></li>
+<li><a href="#java">java-conventions</a></li>
+<li><a href="#java-format">java-format-conventions</a></li>
+<li><a href="#kotlin">kotlin-conventions</a></li>
+<li><a href="#published">published-conventions</a></li>
+<li><a href="#docs">docs-conventions</a></li>
+<li><a href="#release">release-conventions</a></li>
+<li><a href="#own">Plugins of the project</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugins <code>fr.jmini.gradle.*</code> are parts of a Gradle build for the libraries of <a href="https://github.com/jmini">jmini</a>, written once and applied by name.
+This page is the reference: for each plugin, what it does, and the <em>values</em> which the project has to give. To create a first project, read the <a href="user-guide.html">user guide</a>.</p>
+</div>
+<div class="paragraph">
+<p>For example, the <code>build.gradle</code> of a library with only one module:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">plugins {
+    id 'fr.jmini.gradle.java-conventions'
+    id 'fr.jmini.gradle.published-conventions'
+    id 'fr.jmini.gradle.release-conventions'
+}
+
+description = 'Says hello'
+
+asciidoctor {
+    attributes 'site-title': 'Greeting'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="where-to-apply-them"><a class="anchor" href="#where-to-apply-them"></a>Where to apply them</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A <em>module</em> is one Gradle project of the build. The <em>root project</em> is the one in the folder of <code>settings.gradle</code>. In a build with only one module, it is both.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Plugin</th>
+<th class="tableblock halign-left valign-top">Apply it to</th>
+<th class="tableblock halign-left valign-top">Also applies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#java">java-conventions</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a module with Java code</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#java-format">java-format-conventions</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a module with Java code</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#kotlin">kotlin-conventions</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a module with Kotlin code</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#java">java-conventions</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#published">published-conventions</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a module which goes to Maven Central</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#docs">docs-conventions</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the root project</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#release">release-conventions</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the root project</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#docs">docs-conventions</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A project can have <a href="#own">its own plugins</a> next to these.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="where-the-values-are"><a class="anchor" href="#where-the-values-are"></a>Where the values are</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In the tables of this page, the column <em>Kind</em> says where a value is:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><em>version</em> and <em>library</em>: in <code>gradle/libs.versions.toml</code>, the <em>version catalog</em> of Gradle, under <code>[versions]</code> and <code>[libraries]</code></p>
+</li>
+<li>
+<p><em>property</em>: in <code>gradle.properties</code></p>
+</li>
+<li>
+<p><em>file</em>: a file of the project</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The build fails if a value is missing, except if it is <em>optional</em>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="java"><a class="anchor" href="#java"></a>java-conventions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A module with Java code. It applies <code>java-library</code>, takes the libraries from Maven Central, and runs the tests with JUnit.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Kind</th>
+<th class="tableblock halign-left valign-top">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>java-toolchain</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">version</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Java which compiles the code and runs the tests</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>java-release</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">version</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The oldest Java which runs the library</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>assertj-core</code>, <code>junit-api</code>, <code>junit-params</code>, <code>junit-engine</code>, <code>junit-launcher</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">library</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">For the tests</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>To download the toolchain when it is not installed, add this plugin in <code>settings.gradle</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="java-format"><a class="anchor" href="#java-format"></a>java-format-conventions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The task <code>check</code> fails if the Java code does not have the format of the Eclipse settings, and <code>./gradlew spotlessApply</code> formats it. The files with <code>XXX</code> in their name are ignored.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Kind</th>
+<th class="tableblock halign-left valign-top">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>eclipse-formatter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">version</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version of the Eclipse formatter, for example <code>4.35</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.settings/org.eclipse.jdt.core.prefs</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The settings, in the module or in the root project</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The imports are read with the Java which runs Gradle. If the code has a newer syntax, run Gradle with a newer Java.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="kotlin"><a class="anchor" href="#kotlin"></a>kotlin-conventions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A module with Kotlin code, and maybe Java code. It applies <a href="#java">java-conventions</a>, and formats the Kotlin code with ktlint: <code>check</code> verifies it, and <code>./gradlew spotlessApply</code> corrects it.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Kind</th>
+<th class="tableblock halign-left valign-top">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ones of <a href="#java">java-conventions</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>java-release</code> is 9 or newer</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ktlint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">version</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version of ktlint</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.editorconfig</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The style, in the root project</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="published"><a class="anchor" href="#published"></a>published-conventions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The module is published, with its sources, its Javadoc and a complete POM (the description of the module for Maven). The task <code>publish</code> writes it to <code>build/staging-deploy</code> of the root project, and nothing leaves the computer. <a href="#release">release-conventions</a> uploads it. The module gives its <code>description</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Kind</th>
+<th class="tableblock halign-left valign-top">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>githubRepositoryOwner</code>, <code>githubRepositoryName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The addresses in the POM</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pomLicenseName</code>, <code>pomLicenseUrl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The license in the POM</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>If the module is a Gradle plugin, put <code>java-gradle-plugin</code> or <code>groovy-gradle-plugin</code> before this plugin.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="docs"><a class="anchor" href="#docs"></a>docs-conventions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For the root project. The task <code>asciidoctor</code> makes a site from <code>docs/</code>, and <code>gitPublishPush</code> publishes it on the branch <code>gh-pages</code>. A missing include, or a link to a page or an anchor of the site which does not exist, is an error. Upper and lower case are different, as on GitHub Pages. The links to other sites are not checked. The task empties its output folder first.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Kind</th>
+<th class="tableblock halign-left valign-top">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asciidoctorj</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">version</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version of AsciidoctorJ. Without it, the property <code>asciidoctorjVersion</code> is used</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asciidoctorDiagram</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">version</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version of asciidoctor-diagram</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asciidoctorj-diagram-plantuml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">library</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">For the diagrams</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asciidoctorj-site-backend</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">library</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The look, <a href="https://github.com/jmini/asciidoctorj-site-backend">AsciidoctorJ site backend</a>. Not needed for the <a href="#standard-look">standard look</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asciidoctorj-git-link</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">library, optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The macro of <a href="https://github.com/jmini/asciidoctorj-git-link">git-link</a>, <code>3.3.0</code> or newer</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lastVersion</code>, <code>githubRepositoryOwner</code>, <code>githubRepositoryName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Attributes of the pages</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>siteOtherFolders</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">property, optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The folders of the site which do not come from <code>docs/</code>, separated by commas</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/_nav.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The navigation</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The project gives the title of the site, and the files which are included in the pages:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">asciidoctor {
+    inputs.files('README.adoc')
+    attributes 'site-title': 'Greeting'
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To add a folder to the site, for example the API documentation made by another task, add it to <code>gitPublish</code>. Here <code>dokkaGeneratePublicationHtml</code> is the task of the plugin <a href="https://kotlinlang.org/docs/dokka-introduction.html">Dokka</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">gitPublish {
+    contents {
+        from(tasks.named('dokkaGeneratePublicationHtml')) {
+            into 'api'
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This folder is only there when the site is published. With <code>siteOtherFolders=api</code>, the pages can have links to it, for example <code>link:api/index.html[API]</code>, and these links are not checked.</p>
+</div>
+<div class="paragraph">
+<p>For a site without navigation, for example with only one page, set the attribute <code>site-nav</code> to <code>''</code>.</p>
+</div>
+<div class="paragraph">
+<p>The site has the files <code>llms.txt</code> and <code>llms-full.txt</code> for coding agents. To leave pages out of the text, for example the ones of the group <em>Project</em> of the navigation, set <code>'llms-full-pages': '!Project'</code>. See the <a href="https://jmini.github.io/asciidoctorj-site-backend/configuration.html#llms">configuration of AsciidoctorJ site backend</a>.</p>
+</div>
+<div id="standard-look" class="paragraph">
+<p>For the standard look of Asciidoctor, without <code>asciidoctorj-site-backend</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">asciidoctor {
+    outputOptions {
+        backends = ['html5']
+    }
+    attributes 'icons': 'font', 'source-highlighter': 'coderay'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="release"><a class="anchor" href="#release"></a>release-conventions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For the root project. It applies <a href="#docs">docs-conventions</a>. One command releases the modules which have <a href="#published">published-conventions</a>, and the site:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew release -Prelease.useAutomaticVersion=true</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It sets the version, runs the build, makes the site, uploads the modules to Maven Central with <a href="https://jreleaser.org">JReleaser</a>, publishes the site, then pushes the tag and the next <code>SNAPSHOT</code> version. The release on GitHub is not part of it.</p>
+</div>
+<div class="paragraph">
+<p>A <code>SNAPSHOT</code> version or <code>mavenLocal()</code> is only for tests during the development. The release stops before the build if one is left in the Gradle files, the version catalog or <code>gradle.properties</code>, also in <code>build-logic/</code> and in the examples. Only the <code>version</code> in <code>gradle.properties</code> is ignored: it is the one which is released. Command to check it at any time:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew checkBuildFiles</pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Kind</th>
+<th class="tableblock halign-left valign-top">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ones of <a href="#docs">docs-conventions</a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>version</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ends with <code>-SNAPSHOT</code> between two releases</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lastVersion</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The last released version, changed by the release</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>releaseBranch</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The only branch where a release is possible</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>JReleaser reads the credentials from environment variables, or from its configuration file in <code>~/.jreleaser/</code>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>JRELEASER_MAVENCENTRAL_USERNAME</code>, <code>JRELEASER_MAVENCENTRAL_PASSWORD</code>: user token of the Central Portal</p>
+</li>
+<li>
+<p><code>JRELEASER_GPG_PUBLIC_KEY</code>, <code>JRELEASER_GPG_SECRET_KEY</code>, <code>JRELEASER_GPG_PASSPHRASE</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The namespace on Maven Central is <code>fr.jmini</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="own"><a class="anchor" href="#own"></a>Plugins of the project</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>What only one project does stays in this project, for example in a folder <code>build-logic/</code>. A plugin there can apply the ones of this page. Add the jar in its <code>build.gradle</code>:</p>
+</div>
+<div class="listingblock">
+<div class="title">build-logic/build.gradle</div>
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">dependencies {
+    implementation 'fr.jmini.gradle:gradle-conventions:1.0.0'
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Its <code>settings.gradle</code> needs the repositories <code>mavenCentral()</code> and <code>gradlePluginPortal()</code>.</p>
+</div>
+<div class="paragraph">
+<p>Keep the line with <code>apply false</code> in the <code>settings.gradle</code> of the project, as in the <a href="user-guide.html">user guide</a>. Without it, Gradle does not find the plugins <code>fr.jmini.gradle.*</code> in the <code>build.gradle</code> files, only in <code>build-logic/</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Version 1.0.0<br>
+Last updated 2026-12-28 22:50:09 +0100
+</div>
+</div>
+</div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<title>3. The plugins say how, the project gives the values</title>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/setup.js"></script><script defer src="../js/site.js"></script>
+<link rel="describedby" href="../llms.txt">
+</head>
+<body class="article toc2 toc-left"><div id="banner-container" class="container" role="banner">
+  <div id="banner" class="contained" role="banner">
+    <a id="site-title" href="../index.html">Gradle conventions</a>
+    <button id="toggle-nav" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" aria-label="Site"><ul>
+<li><a href="../user-guide.html">User guide</a></li>
+<li><a href="../plugins.html">Plugins</a></li>
+<li><details><summary class="current">Project</summary>
+<ul>
+<li><a href="../architecture.html">Architecture</a></li>
+<li><a href="../adr/index.html" class="current" aria-current="true">Decision records</a></li>
+<li><a href="../build.html">Build and release</a></li>
+<li><a href="https://github.com/jmini/gradle-conventions">GitHub</a></li>
+</ul></details></li>
+</ul></nav>
+    <div id="switch-theme">
+      <input type="checkbox" id="switch-theme-checkbox" />
+      <label for="switch-theme-checkbox">Dark Theme</label>
+    </div>
+  </div>
+</div>
+<div id="tocbar-container" class="container" role="navigation">
+  <div id="tocbar" class="contained" role="navigation">
+    <button id="toggle-toc"></button>
+  </div>
+</div>
+<div id="main-container" class="container">
+  <div id="main" class="contained">
+    <div id="doc" class="doc">
+<div id="header">
+<h1>3. The plugins say how, the project gives the values</h1>
+<div class="details">
+<span id="revnumber">version 1.0.0,</span>
+<span id="revdate">2026-12-28</span>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<span id="toc-page-title"><a href="#">3. The plugins say how, the project gives the values</a></span><ul class="sectlevel1">
+<li><a href="#context">Context</a></li>
+<li><a href="#decision">Decision</a></li>
+<li><a href="#consequences">Consequences</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="../index.html">Gradle conventions</a> is a set of plugins for the libraries of <a href="https://github.com/jmini">jmini</a>. Each one is a part of a Gradle build, written once and applied by name: Java, Kotlin, format, publication, documentation, release.
+The <em>version catalog</em> of a Gradle project is the file <code>gradle/libs.versions.toml</code>, with the versions and the libraries which it uses.</p>
+</div>
+<div class="paragraph">
+<p><strong>Status:</strong> accepted<br>
+<strong>Date:</strong> 2026-12-28</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="context"><a class="anchor" href="#context"></a>Context</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The builds of the projects have the same structure, but not the same versions: a library for Java 11 is next to one for Java 17, and a new version of JUnit is not adopted everywhere on the same day.</p>
+</div>
+<div class="paragraph">
+<p>These options were compared:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the versions are in the plugins: nothing to write in a project, but an update of the plugins changes the Java of the library or its tests</p>
+</li>
+<li>
+<p>an extension, <code>conventions { javaRelease = 11 }</code>: explicit, but one more place for versions, which tools like Renovate do not read</p>
+</li>
+<li>
+<p>the version catalog and <code>gradle.properties</code> of the project, which already exist</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="decision"><a class="anchor" href="#decision"></a>Decision</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A plugin has no version of Java, of a library or of a formatter. It reads them by a fixed name in the version catalog of the project, <code>gradle/libs.versions.toml</code>. What describes the repository is in <code>gradle.properties</code>.</p>
+</div>
+<div class="paragraph">
+<p>A plugin never has a condition on the name of a project. What only one project does stays in this project.</p>
+</div>
+<div class="paragraph">
+<p>The versions of the other <em>plugins</em> are the exception: they are dependencies of the jar, so this project chooses them.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="consequences"><a class="anchor" href="#consequences"></a>Consequences</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>An update of the plugins does not change the versions of the libraries of a project.</p>
+</li>
+<li>
+<p>The names are part of the public API (<a href="0002-semantic-versioning.html">ADR 2</a>).</p>
+</li>
+<li>
+<p>A project has to write some lines in its catalog before the first build. The <a href="../user-guide.html">user guide</a> has them.</p>
+</li>
+<li>
+<p>The namespace <code>fr.jmini</code> and the developer of the POM are in the plugins: they are the same in all the projects.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Version 1.0.0<br>
+Last updated 2026-12-28 21:58:24 +0100
+</div>
+</div>
+</div>
+  </div>
+</div>
+</body>
+</html>

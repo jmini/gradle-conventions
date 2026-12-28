@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<meta name="description" content="Why the project is built this way">
+<title>Decision records</title>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/setup.js"></script><script defer src="../js/site.js"></script>
+<link rel="describedby" href="../llms.txt">
+</head>
+<body class="article"><div id="banner-container" class="container" role="banner">
+  <div id="banner" class="contained" role="banner">
+    <a id="site-title" href="../index.html">Gradle conventions</a>
+    <button id="toggle-nav" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" aria-label="Site"><ul>
+<li><a href="../user-guide.html">User guide</a></li>
+<li><a href="../plugins.html">Plugins</a></li>
+<li><details><summary class="current">Project</summary>
+<ul>
+<li><a href="../architecture.html">Architecture</a></li>
+<li><a href="../adr/index.html" class="current" aria-current="page">Decision records</a></li>
+<li><a href="../build.html">Build and release</a></li>
+<li><a href="https://github.com/jmini/gradle-conventions">GitHub</a></li>
+</ul></details></li>
+</ul></nav>
+    <div id="switch-theme">
+      <input type="checkbox" id="switch-theme-checkbox" />
+      <label for="switch-theme-checkbox">Dark Theme</label>
+    </div>
+  </div>
+</div>
+<div id="tocbar-container" class="container" role="navigation">
+  <div id="tocbar" class="contained" role="navigation">
+    <button id="toggle-toc"></button>
+  </div>
+</div>
+<div id="main-container" class="container">
+  <div id="main" class="contained">
+    <div id="doc" class="doc">
+<div id="header">
+<h1>Decision records</h1>
+<div class="details">
+<span id="revnumber">version 1.0.0,</span>
+<span id="revdate">2026-12-28</span>
+</div>
+</div>
+<div id="content">
+<div class="paragraph">
+<p><a href="../index.html">Gradle conventions</a> is a set of plugins for the libraries of <a href="https://github.com/jmini">jmini</a>. Each one is a part of a Gradle build, written once and applied by name: Java, Kotlin, format, publication, documentation, release.</p>
+</div>
+<div class="paragraph">
+<p>A <em>decision record</em> (ADR, for architecture decision record) says what was decided for the project, why, and which other options there were. This list is for its contributors. To use the plugins, read the <a href="../user-guide.html">user guide</a>.</p>
+</div>
+<div class="paragraph">
+<p>There is one file per decision, in the format described in <a href="0001-record-architecture-decisions.html">Record architecture decisions</a>. The lines before the status only present the project, they are not a part of the decision.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 9.0909%;">
+<col style="width: 72.7272%;">
+<col style="width: 18.1819%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">#</th>
+<th class="tableblock halign-left valign-top">Decision</th>
+<th class="tableblock halign-left valign-top">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="0001-record-architecture-decisions.html">1</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Record architecture decisions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">accepted</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="0002-semantic-versioning.html">2</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Semantic versioning</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">accepted</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="0003-values-in-the-project.html">3</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The plugins say how, the project gives the values</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">accepted</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="0004-the-project-uses-its-own-plugins.html">4</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The project is built with its own plugins</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">accepted</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="footer">
+<div id="footer-text">
+Version 1.0.0<br>
+Last updated 2026-12-28 21:58:24 +0100
+</div>
+</div>
+</div>
+  </div>
+</div>
+</body>
+</html>

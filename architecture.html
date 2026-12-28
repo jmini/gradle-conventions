@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<meta name="description" content="What is in the jar of the convention plugins, and how the project builds itself">
+<title>Architecture</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/setup.js"></script><script defer src="js/site.js"></script>
+<link rel="describedby" href="llms.txt">
+</head>
+<body class="article toc2 toc-left"><div id="banner-container" class="container" role="banner">
+  <div id="banner" class="contained" role="banner">
+    <a id="site-title" href="index.html">Gradle conventions</a>
+    <button id="toggle-nav" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" aria-label="Site"><ul>
+<li><a href="user-guide.html">User guide</a></li>
+<li><a href="plugins.html">Plugins</a></li>
+<li><details><summary class="current">Project</summary>
+<ul>
+<li><a href="architecture.html" class="current" aria-current="page">Architecture</a></li>
+<li><a href="adr/index.html">Decision records</a></li>
+<li><a href="build.html">Build and release</a></li>
+<li><a href="https://github.com/jmini/gradle-conventions">GitHub</a></li>
+</ul></details></li>
+</ul></nav>
+    <div id="switch-theme">
+      <input type="checkbox" id="switch-theme-checkbox" />
+      <label for="switch-theme-checkbox">Dark Theme</label>
+    </div>
+  </div>
+</div>
+<div id="tocbar-container" class="container" role="navigation">
+  <div id="tocbar" class="contained" role="navigation">
+    <button id="toggle-toc"></button>
+  </div>
+</div>
+<div id="main-container" class="container">
+  <div id="main" class="contained">
+    <div id="doc" class="doc">
+<div id="header">
+<h1>Architecture</h1>
+<div class="details">
+<span id="revnumber">version 1.0.0,</span>
+<span id="revdate">2026-12-28</span>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<span id="toc-page-title"><a href="#">Architecture</a></span><ul class="sectlevel1">
+<li><a href="#one-file-for-each-plugin">One file for each plugin</a></li>
+<li><a href="#what-is-published">What is published</a></li>
+<li><a href="#the-project-builds-itself">The project builds itself</a></li>
+<li><a href="#tests">Tests</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugins <code>fr.jmini.gradle.*</code> are parts of a Gradle build, written once and applied by name by the libraries of <a href="https://github.com/jmini">jmini</a>.
+This page is for the contributors: where a plugin is written, and how it reaches a project. To use the plugins, read the <a href="user-guide.html">user guide</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="one-file-for-each-plugin"><a class="anchor" href="#one-file-for-each-plugin"></a>One file for each plugin</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A plugin is a normal Gradle script in <code>src/main/groovy</code>, and the name of the file is the ID of the plugin: <code>fr.jmini.gradle.java-conventions.gradle</code> is the plugin <code>fr.jmini.gradle.java-conventions</code>. Gradle calls it a <a href="https://docs.gradle.org/current/userguide/implementing_gradle_plugins_precompiled.html">precompiled script plugin</a>.</p>
+</div>
+<div class="paragraph">
+<p>A project combines the plugins which it needs. Two of them already apply another one, shown by the arrows:</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="plugins.svg" alt="plugins" width="380" height="216">
+</div>
+</div>
+<div class="paragraph">
+<p>A plugin finds the values of the project in two places. <code>versionCatalogs.named('libs')</code> is the version catalog (the file <code>gradle/libs.versions.toml</code>, with versions and libraries) of the project which applies the plugin, not the one of this repository. The properties, for example <code>githubRepositoryName</code>, come from its <code>gradle.properties</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-is-published"><a class="anchor" href="#what-is-published"></a>What is published</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Artifact</th>
+<th class="tableblock halign-left valign-top">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fr.jmini.gradle:gradle-conventions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The jar with all the plugins. The other plugins which they use, for example the ones of Kotlin and JReleaser, are its dependencies</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;id&gt;:&lt;id&gt;.gradle.plugin</code>, for each plugin</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <em>marker</em> of the plugin: only a POM (the description of an artifact for Maven), with a dependency to the jar. Gradle finds a plugin by its ID with it</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A project which applies one plugin gets the jar and all its dependencies.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-project-builds-itself"><a class="anchor" href="#the-project-builds-itself"></a>The project builds itself</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This project is a library too, so it uses its own plugins. The folder <code>build-logic/</code> has no plugin: it compiles the files of <code>src/main/groovy</code> a first time, for the build of the project. The project compiles them a second time, for the jar.</p>
+</div>
+<div class="paragraph">
+<p>After a change in a plugin, <code>./gradlew build</code> already uses the new version. An error in a plugin can stop the build before the first test: the message names the file.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="tests"><a class="anchor" href="#tests"></a>Tests</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>examples/library</code> is the project of the user guide. The tests build a copy of it with the published plugins, from a repository in <code>build/test-repository</code>: as it is, with Kotlin, and without <code>release-conventions</code>. They check the published files, the broken links of a site, the version of Java of the classes, the order of the tasks of a release, and that a <code>SNAPSHOT</code> is not released. Nothing is uploaded.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Version 1.0.0<br>
+Last updated 2026-12-28 22:38:12 +0100
+</div>
+</div>
+</div>
+  </div>
+</div>
+</body>
+</html>

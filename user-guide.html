@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<meta name="description" content="A library which uses the convention plugins, from an empty folder to the published files">
+<title>User guide</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/setup.js"></script><script defer src="js/site.js"></script>
+<link rel="describedby" href="llms.txt">
+</head>
+<body class="article toc2 toc-left"><div id="banner-container" class="container" role="banner">
+  <div id="banner" class="contained" role="banner">
+    <a id="site-title" href="index.html">Gradle conventions</a>
+    <button id="toggle-nav" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" aria-label="Site"><ul>
+<li><a href="user-guide.html" class="current" aria-current="page">User guide</a></li>
+<li><a href="plugins.html">Plugins</a></li>
+<li><details><summary>Project</summary>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="adr/index.html">Decision records</a></li>
+<li><a href="build.html">Build and release</a></li>
+<li><a href="https://github.com/jmini/gradle-conventions">GitHub</a></li>
+</ul></details></li>
+</ul></nav>
+    <div id="switch-theme">
+      <input type="checkbox" id="switch-theme-checkbox" />
+      <label for="switch-theme-checkbox">Dark Theme</label>
+    </div>
+  </div>
+</div>
+<div id="tocbar-container" class="container" role="navigation">
+  <div id="tocbar" class="contained" role="navigation">
+    <button id="toggle-toc"></button>
+  </div>
+</div>
+<div id="main-container" class="container">
+  <div id="main" class="contained">
+    <div id="doc" class="doc">
+<div id="header">
+<h1>User guide</h1>
+<div class="details">
+<span id="revnumber">version 1.0.0,</span>
+<span id="revdate">2026-12-28</span>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<span id="toc-page-title"><a href="#">User guide</a></span><ul class="sectlevel1">
+<li><a href="#create-the-project">Create the project</a></li>
+<li><a href="#get-the-plugins">Get the plugins</a></li>
+<li><a href="#describe-the-repository">Describe the repository</a></li>
+<li><a href="#choose-the-versions">Choose the versions</a></li>
+<li><a href="#apply-the-plugins">Apply the plugins</a></li>
+<li><a href="#write-the-library">Write the library</a></li>
+<li><a href="#write-the-site">Write the site</a></li>
+<li><a href="#look-at-what-is-published">Look at what is published</a></li>
+<li><a href="#next">Next</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugins <code>fr.jmini.gradle.*</code> are parts of a Gradle build, written once and applied by name: Java, publication, documentation, release.
+This page builds a small library with them, from an empty folder. It is for someone who knows Gradle, and starts or changes a project of <a href="https://github.com/jmini">jmini</a>.</p>
+</div>
+<div class="paragraph">
+<p>The library is named <code>greeting</code> and has one class. The complete project is in <a href="https://github.com/jmini/gradle-conventions/tree/main/examples/library"><code>examples/library</code></a>.</p>
+</div>
+<div class="paragraph">
+<p>You need:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Gradle, to create the project. It runs on Java 17 or newer</p>
+</li>
+<li>
+<p>a JDK 21, which compiles the library. Gradle finds the installed ones, and can also <a href="plugins.html#java">download it</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="create-the-project"><a class="anchor" href="#create-the-project"></a>Create the project</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In an empty folder, create the file <code>settings.gradle</code> with the name of the library:</p>
+</div>
+<div class="listingblock">
+<div class="title">settings.gradle</div>
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">rootProject.name = 'greeting'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Command to add the <em>wrapper</em>, the script <code>gradlew</code> which runs the build with a fixed version of Gradle:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>gradle wrapper --gradle-version 9.8.2</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="get-the-plugins"><a class="anchor" href="#get-the-plugins"></a>Get the plugins</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Add where the plugins are, and which version is used, at the start of <code>settings.gradle</code>:</p>
+</div>
+<div class="listingblock">
+<div class="title">settings.gradle</div>
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    // Loads the jar with all the plugins, no version is needed in the 'build.gradle' files
+    id 'fr.jmini.gradle.java-conventions' version '1.0.0' apply false
+}
+
+rootProject.name = 'greeting'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>apply false</code> only loads the jar. All the plugins <code>fr.jmini.gradle.*</code> are in it, so no other file has a version for them.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="describe-the-repository"><a class="anchor" href="#describe-the-repository"></a>Describe the repository</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugins need a few values to write the POM (the description of the library for Maven), to publish the site and to release:</p>
+</div>
+<div class="listingblock">
+<div class="title">gradle.properties</div>
+<div class="content">
+<pre class="highlight"><code class="language-properties" data-lang="properties">group=com.example
+version=1.0.0-SNAPSHOT
+lastVersion=0.0.0
+
+githubRepositoryOwner=example
+githubRepositoryName=greeting
+releaseBranch=main
+
+pomLicenseName=Apache 2.0 License
+pomLicenseUrl=http://www.apache.org/licenses/LICENSE-2.0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>lastVersion</code> is the last released version, <code>0.0.0</code> before the first one. The release changes it.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="choose-the-versions"><a class="anchor" href="#choose-the-versions"></a>Choose the versions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugins read the versions and the libraries in the <em>version catalog</em> of the project, the file <code>gradle/libs.versions.toml</code>. The names are fixed:</p>
+</div>
+<div class="listingblock">
+<div class="title">gradle/libs.versions.toml</div>
+<div class="content">
+<pre class="highlight"><code class="language-toml" data-lang="toml">[versions]
+java-release = "17"
+java-toolchain = "21"
+asciidoctorDiagram = "3.2.1"
+asciidoctorj = "3.1.0"
+
+[libraries]
+assertj-core = { module = "org.assertj:assertj-core", version = "3.27.3" }
+junit-api = { module = "org.junit.jupiter:junit-jupiter-api", version = "5.14.4" }
+junit-params = { module = "org.junit.jupiter:junit-jupiter-params", version = "5.14.4" }
+junit-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version = "5.14.4" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.14.4" }
+asciidoctorj-diagram-plantuml = { module = "org.asciidoctor:asciidoctorj-diagram-plantuml", version = "1.2026.2" }
+asciidoctorj-site-backend = { module = "fr.jmini.asciidoctorj:site-backend", version = "1.0.0" }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The code is compiled and tested with the version <code>java-toolchain</code>, and the library runs on <code>java-release</code> or newer. The libraries <code>assertj-core</code> and <code>junit-…</code> are for the tests, and everything named <code>asciidoctor…</code> is for the site.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="apply-the-plugins"><a class="anchor" href="#apply-the-plugins"></a>Apply the plugins</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The build says what the project is, not how it is done:</p>
+</div>
+<div class="listingblock">
+<div class="title">build.gradle</div>
+<div class="content">
+<pre class="highlight"><code class="language-groovy" data-lang="groovy">plugins {
+    id 'fr.jmini.gradle.java-conventions'
+    id 'fr.jmini.gradle.published-conventions'
+    id 'fr.jmini.gradle.release-conventions'
+}
+
+description = 'Says hello'
+
+asciidoctor {
+    attributes 'site-title': 'Greeting'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="write-the-library"><a class="anchor" href="#write-the-library"></a>Write the library</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>One class, and its test:</p>
+</div>
+<div class="listingblock">
+<div class="title">src/main/java/com/example/Greeting.java</div>
+<div class="content">
+<pre class="highlight"><code class="language-java" data-lang="java">package com.example;
+
+/** Says hello. */
+public class Greeting {
+
+    /** Returns the text for this name. */
+    public String hello(String name) {
+        return "Hello " + name;
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">src/test/java/com/example/GreetingTest.java</div>
+<div class="content">
+<pre class="highlight"><code class="language-java" data-lang="java"><span class="fold-block">package com.example;
+
+</span><span class="fold-block hide-when-folded">import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+</span><span class="fold-block">class GreetingTest {
+
+    @Test
+    void hello() {
+        assertThat(new Greeting().hello("Ada")).isEqualTo("Hello Ada");
+    }
+}
+</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Command to compile and test it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew build</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The jar is <code>build/libs/greeting-1.0.0-SNAPSHOT.jar</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="write-the-site"><a class="anchor" href="#write-the-site"></a>Write the site</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The pages are in <code>docs/</code>. This site has one page, and the file <code>_nav.adoc</code> with the entries of the navigation:</p>
+</div>
+<div class="listingblock">
+<div class="title">docs/index.adoc</div>
+<div class="content">
+<pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">= Greeting
+
+A library which says hello.</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">docs/_nav.adoc</div>
+<div class="content">
+<pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">* xref:index.adoc[Home]</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Command to make the site:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew asciidoctor</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Open <code>build/docs/html5/index.html</code> in a browser.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="look-at-what-is-published"><a class="anchor" href="#look-at-what-is-published"></a>Look at what is published</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Command to write what goes to Maven Central in <code>build/staging-deploy</code>. Nothing leaves the computer:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>./gradlew publish</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The folder <code>build/staging-deploy/com/example/greeting/1.0.0-SNAPSHOT</code> has the jar, the sources, the Javadoc and the POM.</p>
+</div>
+<div class="paragraph">
+<p>This example stops here: a real release is only possible for a <code>group</code> in the namespace <code>fr.jmini</code> of Maven Central.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="next"><a class="anchor" href="#next"></a>Next</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="plugins.html">Plugins</a>: what each plugin does, for example the format of the code, a build with several modules and the release</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Version 1.0.0<br>
+Last updated 2026-12-28 21:58:24 +0100
+</div>
+</div>
+</div>
+  </div>
+</div>
+</body>
+</html>
