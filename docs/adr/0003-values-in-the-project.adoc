@@ -1,12 +1,11 @@
 = 3. The plugins say how, the project gives the values
 
-xref:../index.adoc[Gradle conventions] is a set of plugins for the libraries of https://github.com/jmini[jmini]. Each one is a part of a Gradle build, written once and applied by name: Java, Kotlin, format, publication, documentation, release.
-The _version catalog_ of a Gradle project is the file `gradle/libs.versions.toml`, with the versions and the libraries which it uses.
-
 *Status:* accepted +
 *Date:* 2026-12-28
 
 == Context
+
+The _version catalog_ of a Gradle project is the file `gradle/libs.versions.toml`, with the versions and the libraries which it uses.
 
 The builds of the projects have the same structure, but not the same versions: a library for Java 11 is next to one for Java 17, and a new version of JUnit is not adopted everywhere on the same day.
 

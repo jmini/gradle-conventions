@@ -1,7 +1,5 @@
 = 4. The project is built with its own plugins
 
-xref:../index.adoc[Gradle conventions] is a set of plugins for the libraries of https://github.com/jmini[jmini]. Each one is a part of a Gradle build, written once and applied by name: Java, Kotlin, format, publication, documentation, release.
-
 *Status:* accepted +
 *Date:* 2026-12-28
 

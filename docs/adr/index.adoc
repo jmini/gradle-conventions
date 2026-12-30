@@ -5,7 +5,7 @@ xref:../index.adoc[Gradle conventions] is a set of plugins for the libraries of 
 
 A _decision record_ (ADR, for architecture decision record) says what was decided for the project, why, and which other options there were. This list is for its contributors. To use the plugins, read the xref:../user-guide.adoc[user guide].
 
-There is one file per decision, in the format described in xref:0001-record-architecture-decisions.adoc[Record architecture decisions]. The lines before the status only present the project, they are not a part of the decision.
+There is one file per decision, in the format described in xref:0001-record-architecture-decisions.adoc[Record architecture decisions].
 
 [cols="1,8,2"]
 |===

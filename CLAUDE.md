@@ -32,8 +32,9 @@ One script for each plugin in `src/main/groovy`, the name of the file is the ID.
 
 ## Documentation
 
-- A reader can start with any page of `docs/`. Its first lines say what the page is for, and what the plugins are, in one or two sentences, with an example or a diagram if it helps. The details are links, not copies.
+- A reader can start with any page of `docs/`, except the decision records. Its first lines say what the page is for, and what the plugins are, in one or two sentences, with an example or a diagram if it helps. The details are links, not copies.
 - Name the things, do not number the steps.
 - One word for one thing: _plugin_ (not "conventions"), _module_ (one Gradle project of the build), _root project_, _value_ (what a project gives to a plugin), _version catalog_, _decision record_.
+- A decision record starts with its status and its date. The words that it needs are defined at the start of its section "Context". It does not present the project: `docs/adr/index.adoc` does.
 - `user-guide` has nothing optional: an option goes to `plugins`.
 - After a change of the setup, follow `user-guide` in an empty folder.
